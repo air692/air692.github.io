@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>购物车 | 投喂大学生</title>
+    <style>
+        :root {
+            --brown: #4b2e1f;
+            --brown-deep: #2b1d16;
+            --accent: #b9703b;
+            --cream: #faf6f0;
+            --text: #3d2b21;
+            --muted: #6f5d50;
+            --line: rgba(75, 46, 31, .12);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            background: var(--cream);
+            color: var(--text);
+            font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; text-decoration: none; }
+        button, input { font-family: inherit; }
+        .container { width: min(1120px, 100% - 48px); margin: 0 auto; }
+        .site-header {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(250,246,240,.94);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(75,46,31,.08);
+        }
+        .header-inner {
+            display: flex; align-items: center; justify-content: space-between;
+            gap: 24px; height: 76px;
+        }
+        .brand {
+            display: inline-flex; align-items: center; gap: 10px;
+            font-size: 20px; font-weight: 700; letter-spacing: 1px;
+        }
+        .brand-mark { width: 36px; height: 36px; border-radius: 12px; object-fit: cover; }
+        .back-link {
+            font-size: 14px; color: var(--muted); padding: 9px 16px;
+            border: 1px solid rgba(75,46,31,.25); border-radius: 30px;
+            transition: .2s;
+        }
+        .back-link:hover { color: var(--accent); border-color: var(--accent); background: #fff; }
+
+        .page-hero {
+            padding: 56px 0 28px;
+            background: radial-gradient(circle at 85% 15%, rgba(217,180,135,.35), transparent 35%);
+        }
+        .eyebrow {
+            display: inline-block; color: var(--accent); font-size: 13px;
+            font-weight: 700; letter-spacing: 3px;
+        }
+        .page-hero h1 {
+            margin: 14px 0 10px; font-size: clamp(32px, 4vw, 48px);
+            letter-spacing: -1px;
+        }
+        .page-hero p { margin: 0; color: var(--muted); line-height: 1.8; }
+
+        .cart-layout {
+            display: grid; grid-template-columns: 1fr 340px; gap: 28px;
+            padding: 24px 0 72px; align-items: start;
+        }
+        .panel {
+            background: #fff; border: 1px solid var(--line);
+            border-radius: 18px; overflow: hidden;
+            box-shadow: 0 8px 24px rgba(75,46,31,.05);
+        }
+        .panel-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px 24px; border-bottom: 1px solid var(--line);
+        }
+        .panel-head h2 { margin: 0; font-size: 18px; }
+        .ghost-btn {
+            background: none; border: none; color: var(--muted); font-size: 14px;
+            cursor: pointer; padding: 4px 0;
+        }
+        .ghost-btn:hover { color: #c44; }
+
+        .cart-list { padding: 0; margin: 0; list-style: none; }
+        .cart-item {
+            display: grid; grid-template-columns: 84px 1fr auto; gap: 18px;
+            align-items: center; padding: 20px 24px; border-bottom: 1px solid var(--line);
+        }
+        .cart-item:last-child { border-bottom: none; }
+        .item-img {
+            width: 84px; height: 84px; border-radius: 14px; object-fit: cover;
+            background: #f2e9df;
+        }
+        .item-name { margin: 0 0 6px; font-size: 17px; font-weight: 600; }
+        .item-price { margin: 0; color: var(--accent); font-weight: 600; }
+        .item-controls {
+            display: flex; align-items: center; gap: 10px; margin-top: 12px; flex-wrap: wrap;
+        }
+        .qty {
+            display: inline-flex; align-items: center; border: 1px solid var(--line);
+            border-radius: 10px; overflow: hidden; background: #fcfaf7;
+        }
+        .qty button {
+            width: 32px; height: 32px; border: none; background: transparent;
+            font-size: 16px; color: var(--brown); cursor: pointer;
+        }
+        .qty button:hover { background: #f3ece4; }
+        .qty span {
+            min-width: 32px; text-align: center; font-size: 14px; font-weight: 600;
+        }
+        .remove-btn {
+            background: none; border: none; color: #9a8072; font-size: 13px;
+            cursor: pointer; padding: 4px;
+        }
+        .remove-btn:hover { color: #c44; text-decoration: underline; }
+        .item-subtotal {
+            text-align: right; font-size: 18px; font-weight: 700; color: var(--brown);
+            white-space: nowrap; align-self: start; padding-top: 4px;
+        }
+
+        .empty {
+            padding: 56px 24px; text-align: center; color: var(--muted);
+        }
+        .empty-icon { font-size: 48px; margin-bottom: 10px; }
+        .empty h3 { margin: 0 0 8px; color: var(--text); font-size: 20px; }
+        .empty p { margin: 0 0 20px; line-height: 1.7; }
+        .btn-primary {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 13px 24px; border-radius: 10px; border: none;
+            background: var(--brown); color: #fff; font-size: 15px; font-weight: 600;
+            cursor: pointer; transition: .2s; box-shadow: 0 10px 22px rgba(75,46,31,.22);
+        }
+        .btn-primary:hover { background: var(--accent); transform: translateY(-2px); }
+        .btn-primary:disabled { opacity: .55; cursor: not-allowed; transform: none; }
+
+        .summary { padding: 22px 24px; }
+        .summary h2 { margin: 0 0 18px; font-size: 18px; }
+        .summary-row {
+            display: flex; justify-content: space-between; gap: 16px;
+            padding: 10px 0; font-size: 15px; color: var(--muted);
+        }
+        .summary-row strong { color: var(--text); }
+        .summary-row.total {
+            border-top: 1px solid var(--line); margin-top: 8px; padding-top: 18px;
+            font-size: 16px; color: var(--text); font-weight: 600;
+        }
+        .summary-row.total .total-price { color: var(--accent); font-size: 24px; font-weight: 700; }
+        .summary .btn-primary { width: 100%; margin-top: 20px; }
+        .summary-note {
+            margin: 14px 0 0; font-size: 12px; color: #8a7a6f; line-height: 1.7; text-align: center;
+        }
+        .field { margin-top: 18px; }
+        .field label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+        .field input, .field select {
+            width: 100%; padding: 12px 14px; border-radius: 10px;
+            border: 1px solid rgba(75,46,31,.2); background: #fcfaf7;
+            font-size: 14px; color: var(--text); outline: none;
+        }
+        .field input:focus, .field select:focus { border-color: var(--accent); }
+
+        .toast {
+            position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%) translateY(16px);
+            background: var(--brown-deep); color: #fff; padding: 14px 22px; border-radius: 12px;
+            font-size: 14px; opacity: 0; pointer-events: none; transition: .25s; z-index: 200;
+            box-shadow: 0 10px 24px rgba(0,0,0,.2); max-width: min(520px, calc(100% - 48px));
+            text-align: center;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .clear-state, .done-state { position: absolute; opacity: 0; pointer-events: none; }
+        .empty { display: none; }
+        .clear-state:checked ~ main .cart-list,
+        .clear-state:checked ~ main .summary { display: none; }
+        .clear-state:checked ~ main .empty { display: block; }
+        .clear-state:checked ~ main .clear-btn { visibility: hidden; }
+        .checkout-btn { display: inline-flex; }
+        .done-state:checked ~ .toast { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+        .site-footer {
+            padding: 28px 0 36px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px;
+        }
+        .footer-inner { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+
+        @media (max-width: 900px) {
+            .cart-layout { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .container { width: min(1120px, 100% - 32px); }
+            .cart-item { grid-template-columns: 72px 1fr; gap: 14px; padding: 16px; }
+            .item-img { width: 72px; height: 72px; }
+            .item-subtotal { grid-column: 2; text-align: left; padding-top: 0; }
+            .panel-head { padding: 16px; }
+            .summary { padding: 18px 16px; }
+        }
+    </style>
+</head>
+<body>
+    <input type="checkbox" id="clearCheck" class="clear-state">
+    <input type="checkbox" id="doneCheck" class="done-state">
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="index.html"><img class="brand-mark" src="images/logo.jpg" alt="logo">值得信赖</a>
+            <a class="back-link" href="index.html">← 继续选购</a>
+        </div>
+    </header>
+
+    <main>
+        <section class="page-hero">
+            <div class="container">
+                <span class="eyebrow">YOUR CART</span>
+                <h1>我的购物车</h1>
+                <p>确认你要投喂给大学生的爱心清单，然后一键投喂。</p>
+            </div>
+        </section>
+
+        <section class="container cart-layout">
+            <div class="panel">
+                <div class="panel-head">
+                    <h2>投喂清单 (<span id="itemCount">3</span>)</h2>
+                    <label for="clearCheck" class="ghost-btn clear-btn">清空购物车</label>
+                </div>
+                <ul class="cart-list">
+                    <li class="cart-item">
+                        <img class="item-img" src="images/card-1.jpg" alt="滑雪">
+                        <div class="item-main">
+                            <h3 class="item-name">滑雪</h3>
+                            <p class="item-price">¥999</p>
+                            <div class="item-controls">
+                                <div class="qty" aria-label="数量"><span>−</span><span>1</span><span>+</span></div>
+                                <span class="remove-btn">删除</span>
+                            </div>
+                        </div>
+                        <div class="item-subtotal">¥999</div>
+                    </li>
+                    <li class="cart-item">
+                        <img class="item-img" src="images/card-2.jpg" alt="一杯奶茶">
+                        <div class="item-main">
+                            <h3 class="item-name">一杯奶茶</h3>
+                            <p class="item-price">¥25</p>
+                            <div class="item-controls">
+                                <div class="qty" aria-label="数量"><span>−</span><span>1</span><span>+</span></div>
+                                <span class="remove-btn">删除</span>
+                            </div>
+                        </div>
+                        <div class="item-subtotal">¥25</div>
+                    </li>
+                    <li class="cart-item">
+                        <img class="item-img" src="images/card-3.jpg" alt="漂亮衣服">
+                        <div class="item-main">
+                            <h3 class="item-name">漂亮衣服</h3>
+                            <p class="item-price">¥500</p>
+                            <div class="item-controls">
+                                <div class="qty" aria-label="数量"><span>−</span><span>1</span><span>+</span></div>
+                                <span class="remove-btn">删除</span>
+                            </div>
+                        </div>
+                        <div class="item-subtotal">¥500</div>
+                    </li>
+                </ul>
+                <div class="empty">
+                    <div class="empty-icon">🛒</div>
+                    <h3>购物车还是空的</h3>
+                    <p>去挑点好东西，给大学生一点小小的震撼。</p>
+                    <a class="btn-primary" href="index.html#menu">去选购</a>
+                </div>
+            </div>
+
+            <aside class="panel summary">
+                <h2>订单结算</h2>
+                <div class="summary-row">
+                    <span>商品件数</span>
+                    <strong>3</strong>
+                </div>
+                <div class="summary-row">
+                    <span>商品小计</span>
+                    <strong>¥1524</strong>
+                </div>
+                <div class="summary-row">
+                    <span>爱心运费</span>
+                    <strong>¥0</strong>
+                </div>
+                <div class="summary-row total">
+                    <span>应付总额</span>
+                    <span class="total-price">¥1524</span>
+                </div>
+                <div class="field">
+                    <label for="studentSelect">投喂对象</label>
+                    <select id="studentSelect">
+                        <option value="魏荧" selected>魏荧</option>
+                        <option value="杜正宇">杜正宇</option>
+                        <option value="奥">奥</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="noteInput">投喂留言（可选）</label>
+                    <input type="text" id="noteInput" placeholder="比如：好好吃饭，别熬夜">
+                </div>
+                <label for="doneCheck" class="btn-primary checkout-btn">立即投喂</label>
+                <p class="summary-note">这是一个课程展示页面，点击“立即投喂”将模拟下单。</p>
+            </aside>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span>投喂大学生，你值得拥有</span>
+            <span>好好投喂，好好花钱。</span>
+        </div>
+    </footer>
+
+    <div class="toast" role="status">投喂成功！已向魏荧投喂 3 件（¥1524）。</div>
+</body>
+</html>
