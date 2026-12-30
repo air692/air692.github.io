@@ -1,8 +1,16 @@
 .container {
 	width: 1226px;
 	margin: 0 auto;
-	height: 100vh;
+	// height: 100vh;
 	// border: 1px solid #000;
+}
+.clearfix:after,
+.clearfix:before {
+	content: " ";
+	display: table;
+}
+.clearfix:after {
+	clear: both;
 }
 .top-bar {
 	height: 40px;
@@ -93,14 +101,14 @@
 			color: #616161;
 			border: 1px solid #e0e0e0;
 			border-left: none;
-            &:hover{
-                background-color: orangered;
-                svg{
-                    path{
-                        fill: #fff;
-                    }
-                }
-            }
+			&:hover {
+				background-color: orangered;
+				svg {
+					path {
+						fill: #fff;
+					}
+				}
+			}
 		}
 	}
 }

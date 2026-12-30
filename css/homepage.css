@@ -1,0 +1,44 @@
+.list-pic {
+  width: 1226px;
+  display: flex;
+}
+.list-pic .left-list {
+  width: 234px;
+  height: 460px;
+  border: 1px solid red;
+  padding: 20px 0;
+  background-color: #696565;
+  color: #fff;
+  box-sizing: border-box;
+}
+.list-pic .left-list li {
+  height: 42px;
+  display: flex;
+  padding: 0 20px;
+}
+.list-pic .left-list li:hover {
+  background-color: #ff6700;
+}
+.list-pic .left-list li a {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  color: #fff;
+  align-content: center;
+}
+.list-pic .right-pic {
+  position: relative;
+}
+.list-pic .right-pic .arrow {
+  width: 41px;
+  height: 69px ;
+  position: absolute;
+  top: 205px;
+}
+.list-pic .right-pic .arrow.arrow-left {
+  background: url(../images/icon-slides.png) -84px;
+  left: 0;
+}
+.list-pic .right-pic .arrow.arrow-left.hower {
+  background-position: 0;
+}

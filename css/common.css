@@ -1,7 +1,14 @@
 .container {
   width: 1226px;
   margin: 0 auto;
-  height: 100vh;
+}
+.clearfix:after,
+.clearfix:before {
+  content: " ";
+  display: table;
+}
+.clearfix:after {
+  clear: both;
 }
 .top-bar {
   height: 40px;
